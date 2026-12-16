@@ -1,0 +1,35 @@
+{
+ "synthetic": {
+  "max_abs_corr_between_blocks": 0.06577819081261044,
+  "pair": [
+   "U0",
+   5,
+   "US",
+   1,
+   -0.06577819081261044
+  ],
+  "n_eligible": 1991
+ },
+ "lastfm": {
+  "max_abs_corr_between_blocks": 0.4207939882865608,
+  "pair": [
+   "U0",
+   4,
+   "US",
+   1,
+   -0.4207939882865608
+  ],
+  "n_eligible": 7624
+ },
+ "twitch": {
+  "max_abs_corr_between_blocks": 0.41828606238442184,
+  "pair": [
+   "U0",
+   5,
+   "US",
+   0,
+   -0.41828606238442184
+  ],
+  "n_eligible": 7126
+ }
+}
