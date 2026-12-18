@@ -342,16 +342,8 @@ class TriBridgeRunner:
                     delta = float(np.linalg.norm(T_hat.T @ q_free - a_vec) / scale)
                     lam = float(np.linalg.norm(q_free) / (scale * np.sqrt(len(PhiW_r))))
                     s1 = np.linalg.svd(T_hat, compute_uv=False)[0]
-                    # Sieve bridge on the learned representation (proximal
-                    # two-stage least squares with ridge). The ridge is
-                    # selected by an inner split of the training fold on the
-                    # moment equation itself, so shrinkage bias in the
-                    # channel contrast is controlled without any held-out
-                    # score or ground-truth effect.
-                    # Sieve bridge and dual share one ridge, so the
-                    # channel score is exactly the influence function of the
-                    # ridged plug-in contrast and the network-HAC variance
-                    # estimates the reported estimator's variability.
+                    # Use the prespecified ridge multiplier for the reported
+                    # contrast. The sensitivity grid below reuses these features.
                     lam_b = 1e-2 * s1 ** 2
                     beta = np.linalg.solve(
                         T_hat.T @ T_hat + lam_b * np.eye(T_hat.shape[1]),

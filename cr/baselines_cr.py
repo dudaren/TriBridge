@@ -14,7 +14,8 @@ gdis        paper-derived adaptation of gDIS (Du et al., ICML 2025) for the
             shared own-treatment target: two attention-GNN stages, HSIC, full
             sample training, one-unit treatment intervention. GPU version of the
             protocol frozen on 2026-10-05.
-separate_pci, oracle are imported unchanged.
+separate_pci uses the shared baseline implementation.
+oracle uses the latent-state regression below without community dummies.
 """
 import time
 import numpy as np

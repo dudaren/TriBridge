@@ -1,18 +1,19 @@
 """Run one camera-ready cell and write one JSON (and one NPZ with node-level
 arrays). Seeds, hyperparameters, code hashes, device, load and runtime are
-recorded. Existing files are never overwritten.
+recorded. Completed cells are skipped. Interrupted cells are rerun.
 """
-import argparse, hashlib, json, os, pathlib, subprocess, sys, time
+import argparse, hashlib, json, os, pathlib, sys, time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "cr"))
 os.chdir(ROOT)
 import numpy as np
 import torch
 from tribridge.seed_utils import set_seed, get_device
+import run_io
 from data_cr import make, ALL_REGIMES, SCORED
 
 SRC = ["tribridge/dgp.py", "tribridge/models.py", "tribridge/estimator.py", "tribridge/baselines.py",
-       "tribridge/semisynthetic.py", "cr/estimator_cr.py", "cr/baselines_cr.py", "cr/data_cr.py", "cr/run_cr.py"]
+       "tribridge/semisynthetic.py", "cr/estimator_cr.py", "cr/baselines_cr.py", "cr/data_cr.py", "cr/run_io.py", "cr/run_cr.py"]
 
 
 def main():
@@ -39,7 +40,9 @@ def main():
     tag = f"_{a.tag}" if a.tag else ""
     stem = f"{prefix}{a.regime}_{a.method}{tag}_seed{a.seed}"
     out = outdir / f"{stem}.json"
-    if out.exists():
+    # Separate-PCI provides point estimates only.
+    need_npz = not a.no_npz and a.method != "separate_pci"
+    if run_io.complete(out, need_npz=need_npz, args=vars(a)):
         print("[skip]", out); return
     device = get_device()
     load0 = os.getloadavg()
@@ -72,9 +75,7 @@ def main():
                 "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "numpy": np.__version__,
                 "source_sha256": {s: hashlib.sha256((ROOT / s).read_bytes()).hexdigest() for s in SRC},
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")})
-    tmp = out.with_suffix(".tmp"); tmp.write_text(json.dumps(res, indent=1)); os.replace(tmp, out)
-    if arrays and not a.no_npz:
-        np.savez_compressed(outdir / f"{stem}.npz", **arrays)
+    run_io.save(out, res, arrays if need_npz else None)
     print("[done]", out, f"{wall:.1f}s")
     for k, ch in res["channels"].items():
         print(f"  {k:10s} est={ch['estimate']:+.4f} truth={data.truth[k]:+.4f} {ch.get('status')}")

@@ -213,7 +213,8 @@ def stress(MAC, OUT):
             for m in C.KEY:
                 p = ROOT / f"outputs/cr_stress/{r}_{m}_seed{s}.json"
                 if not p.exists(): p = ROOT / f"outputs/rebuttal_C/{r}_{m}_seed{s}.json"
-                if not p.exists(): continue
+                if not p.exists():
+                    raise FileNotFoundError(f"Missing stress run for {r}, {m}, seed {s}")
                 d = json.loads(p.read_text())
                 if m == "tribridge": rows += C.tb_rows(d)
                 else: rows += [dict(dataset="synthetic", regime=r, seed=s, channel=k, truth=d["truth"][k], status=c["status"], method=C.KEY[m], estimate=c["estimate"]) for k, c in d["channels"].items()]
