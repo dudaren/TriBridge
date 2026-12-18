@@ -21,7 +21,12 @@ run() {
 if ((!dry)); then
   mkdir -p outputs/cr_aggregate
   for gate in gate_thresholds{,_lastfm,_twitch}.json; do
-    if [[ ! -f outputs/$gate ]]; then cp "cr/$gate" "outputs/$gate"; fi
+    if [[ ! -f outputs/$gate ]]; then
+      cp "cr/$gate" "outputs/$gate"
+    elif ! cmp -s "cr/$gate" "outputs/$gate"; then
+      echo "Gate thresholds differ in outputs/$gate. Use a fresh outputs directory." >&2
+      exit 1
+    fi
   done
   "$PY" - <<'PY'
 from tribridge.casestudy import DATA
