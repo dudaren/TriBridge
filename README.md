@@ -57,12 +57,4 @@ The script uses the fixed calibration thresholds in `cr/gate_thresholds*.json`. 
 - `results/` contains per-seed estimates and sensitivity summaries for the simulations, plus latent correlations. The repository excludes raw third-party data and household-level outputs.
 - A full run writes records under `outputs/` and generates tables and figures under `cr_artifacts/`. The sequential runner checks for missing or corrupt checkpoints in the simulation and case-study fits. It stops if the saved gate files differ from the supplied thresholds. The analysis reuses cached sensitivity summaries. Start with a fresh output directory after changing code, inputs or settings.
 
-## Notes on the code
-
-- A seed indexes the simulated data. Network initializations are fixed per fold and are the same for every seed. gDIS is the exception and initializes from the seed.
-- The sensitivity sets in the paper come from `cr/sets_cr.py`, which `cr/make_cr_artifacts.py` applies to the stored `.npz` files. For a weak channel, a run without `--skip-sets` also writes a `sensitivity_set` field into its JSON. That field follows an earlier tolerance rule, and no reported number uses it.
-- The thresholds in `cr/gate_thresholds*.json` were calibrated once on development seeds 1 and 2 by the rule in Appendix B of the paper. The calibration script is not included.
-- Section 8 uses the proxy definitions in `cr/case_cr.py` and the stricter specification in `cr/run_case_strict.py`. The case-study runner supports the paper's own-household encoders only.
-- The [original release](https://github.com/dudaren/TriBridge/tree/3737cbb87664bd5c3b08f3dc4df34c1f2a95a708) preserves the source hashes for the original runners. This revision simplifies the case-study entry points, corrects comments about ridge regularization and Oracle-U, and adds checkpoint checks. The numerical estimator and baseline calculations are unchanged.
-
 Use the original providers' terms for the datasets. The source code carries the [MIT license](LICENSE).
